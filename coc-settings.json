@@ -5,7 +5,7 @@
     "suggest.noselect": true,
 
     "clangd.disableDiagnostics": false,
-    "clangd.path": "/data02/gujiahao/.config/nvim/clangd_17.0.3/bin/clangd",
+    "clangd.path": "/usr/bin/clangd-20",
     "clangd.referencesHighlight": true,
 
     "clangd.arguments": [
@@ -15,7 +15,8 @@
         "--all-scopes-completion",
         "--completion-style=detailed",
         "--header-insertion=iwyu",
-        "--pch-storage=memory"
+        "--pch-storage=memory",
+        "--compile-commands-dir=build/debug"
     ],
 
     "jedi.enable": true,
