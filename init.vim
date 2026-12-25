@@ -60,6 +60,9 @@ fun! g:HasCocPlug(cocPlugName)
     else | return v:false | endif
 endfunc
 
+" 加载基础配置
+LoadScript base.vim
+
 for s:plugin_name in g:plugs_order
     " 如果已经安装了插件，那么载入插件配置
     if g:HasInstall(s:plugin_name)
@@ -70,8 +73,6 @@ for s:plugin_name in g:plugs_order
     endif
 endfor
 
-" 加载基础配置
-LoadScript base.vim
 " 加载按键映射配置
 LoadScript keymap.vim
 " 加载主题配置

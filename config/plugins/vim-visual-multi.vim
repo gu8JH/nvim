@@ -14,10 +14,11 @@ let g:VM_show_warnings = 0
 let g:VM_maps = {}
 
 let g:VM_maps["Switch Mode"]                 = '<Tab>'
-let g:VM_maps["Add Cursor At Pos"]           = '<C-c>'
-let g:VM_maps['Visual Add']                  = '<C-c>'
-let g:VM_maps["Select All"]                  = '<c-s>'
-let g:VM_maps["Visual All"]                  = '<c-s>'
+" 避免占用终端 SIGINT (<C-c>) 与流控锁屏 (<C-s>)，改用 <leader>mc / <leader>ma
+let g:VM_maps["Add Cursor At Pos"]           = '<leader>mc'
+let g:VM_maps['Visual Add']                  = '<leader>mc'
+let g:VM_maps["Select All"]                  = '<leader>ma'
+let g:VM_maps["Visual All"]                  = '<leader>ma'
 " 使用正则进行匹配
 let g:VM_maps["Start Regex Search"]          = '\\/'
 let g:VM_maps["Visual Regex"]                = '\\/'

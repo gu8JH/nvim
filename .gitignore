@@ -6,3 +6,7 @@ pack/
 *.bak2
 tags
 coc/
+*.zip
+*.tar.gz
+*.appimage
+nvim-linux64/

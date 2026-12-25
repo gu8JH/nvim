@@ -13,14 +13,13 @@ tnoremap <c-l> <c-\><c-n><c-w>l
 " 更改窗口水平大小
 " nnoremap <M-(> :vertical resize -3<CR>
 " nnoremap <M-)> :vertical resize +3<CR>
-" 分割窗口
-nnoremap <c-w>k :abo split <cr>
-nnoremap <c-w>h :abo vsplit <cr>
-nnoremap <c-w>j :rightbelow split <cr>
-nnoremap <c-w>l :rightbelow vsplit <cr>
+" 分割窗口（保留原生 <C-w>h/j/k/l 用于四方向切窗口）
+nnoremap <leader>wk :abo split<cr>
+nnoremap <leader>wh :abo vsplit<cr>
+nnoremap <leader>wj :rightbelow split<cr>
+nnoremap <leader>wl :rightbelow vsplit<cr>
 " 关闭窗口
-nnoremap q <esc>:close<cr>
-vnoremap q <esc>:close<cr>
+nnoremap q :close<cr>
 " 记录
 nnoremap Q q
 " 关闭搜索颜色

@@ -10,8 +10,9 @@ let g:Lf_DevIconsFont = "DroidSansM Nerd Font Mono"
 
 let g:Lf_HideHelp = 0
 let g:Lf_NoChdir = 1
-let g:Lf_UseCache = 0
-let g:Lf_UseVersionControlTool = 0
+let g:Lf_UseCache = 1
+let g:Lf_UseVersionControlTool = 1
+let g:Lf_DefaultExternalTool = 'rg'
 let g:Lf_IgnoreCurrentBufferName = 1
 let g:Lf_ShowHidden = 1
 let g:Lf_DefaultMode = 'NameOnly'
@@ -56,8 +57,8 @@ nnoremap <silent> <Leader>c :LeaderfFunctionCword<CR>
 
 "模糊搜索，很强大的功能，迅速秒搜
 "nnoremap <silent> <Leader>r :Leaderf! rg -g *{h,cpp,c,go} --regexMode --cword<CR>
-nnoremap <silent> <Leader>R :Leaderf rg -g *.{h,cpp,py,c,cc,sh,go} --glob '!third/*' --glob '!buid/*' --glob '!deploy/*' --glob '!.cache/*'<CR>>
-noremap <Leader>r :<C-U><C-R>=printf("Leaderf! rg -e %s -g *.{h,cpp,py,c,cc,sh,go} --glob '!third/*' --glob '!build/*' --glob '!deploy/*' --glob '!.cache/*'", expand("<cword>"))<CR><CR>
+nnoremap <silent> <Leader>R :Leaderf rg -g *.{h,cpp,py,c,cc,sh,go} --glob '!third/*' --glob '!build/*' --glob '!deploy/*' --glob '!.cache/*'<CR>
+nnoremap <silent> <Leader>r :<C-U><C-R>=printf("Leaderf! rg -e %s -g *.{h,cpp,py,c,cc,sh,go} --glob '!third/*' --glob '!build/*' --glob '!deploy/*' --glob '!.cache/*'", expand("<cword>"))<CR><CR>
 
 " let g:Lf_GtagsAutoGenerate = 1
 " let g:Lf_Gtagslabel = 'new-ctags'

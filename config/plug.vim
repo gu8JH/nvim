@@ -26,7 +26,7 @@ Plug 'junegunn/gv.vim'
 " 对齐线
 " Plug 'Yggdroot/indentLine'
 " 模糊搜索
-Plug 'Yggdroot/LeaderF'
+Plug 'Yggdroot/LeaderF', { 'do': ':LeaderfInstallCExtension' }
 " ctag/gtag
 " Plug 'jsfaint/gen_tags.vim'
 " 对齐
@@ -92,7 +92,7 @@ Plug 'mg979/vim-visual-multi'
 " Plug 'roxma/vim-tmux-clipboard'
 
 " Plug 'git@code.byted.org:chenjiaqi.cposture/vim-ai.git'
-Plug 'git@code.byted.org:chenjiaqi.cposture/codeverse.vim.git'
+" Plug 'git@code.byted.org:chenjiaqi.cposture/codeverse.vim.git'
 
 "Plug 'tyru/vim-math'
 Plug 'dhruvasagar/vim-table-mode'

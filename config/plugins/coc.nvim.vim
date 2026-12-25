@@ -1,7 +1,12 @@
 
 " 卸载不在列表中的插件
 function! s:uninstall_unused_coc_extensions() abort
-  for e in keys(json_decode(join(readfile(expand(g:coc_data_home . '/extensions/package.json')), "\n"))['dependencies'])
+  let l:pkg = expand(g:coc_data_home . '/extensions/package.json')
+  if !filereadable(l:pkg)
+    return
+  endif
+  let l:data = json_decode(join(readfile(l:pkg), "\n"))
+  for e in keys(get(l:data, 'dependencies', {}))
     if index(g:coc_global_extensions, e) < 0
       execute 'CocUninstall ' . e
     endif
@@ -38,8 +43,6 @@ endfunction
 " Use `:CocDiagnostics` to get all diagnostics of current buffer in location list
 nmap <silent> [g <Plug>(coc-diagnostic-prev)
 nmap <silent> ]g <Plug>(coc-diagnostic-next)
-
-let g:coc_go_gopls_exe = '/data00/home/workspace/bin/gopls'
 
 " 跳转到定义
 nmap <silent> gd <plug>(coc-definition)
@@ -113,9 +116,12 @@ nmap <localleader>f <Plug>(coc-fix-current)
 " 变量重命名
 nmap <localleader>r <Plug>(coc-rename)
 
-if g:HasCocPlug('coc-highlight')
-  " 高亮当前光标下的所有单词
-  au CursorHold * silent call CocActionAsync('highlight')
+if g:HasCocPlug('coc-highlight') || g:HasCocPlug('coc-clangd')
+  " 高亮当前光标下的所有单词/符号引用
+  augroup CocSymbolHighlight
+    autocmd!
+    autocmd CursorHold * silent call CocActionAsync('highlight')
+  augroup END
 endif
 
 if g:HasCocPlug('coc-git')
@@ -124,7 +130,7 @@ if g:HasCocPlug('coc-git')
   nmap <leader>gj <Plug>(coc-git-nextchunk)
   " 显示光标处的修改信息
   nmap <leader>gp <Plug>(coc-git-chunkinfo)
-  nmap <leader>gu <esc>:CocCommand git.chunkUndo<cr>
+  nnoremap <silent> <leader>gu :CocCommand git.chunkUndo<cr>
 endif
 
 "--------------------------------- 自定义命令

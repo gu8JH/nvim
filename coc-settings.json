@@ -5,7 +5,7 @@
     "suggest.noselect": true,
 
     "clangd.disableDiagnostics": false,
-    "clangd.path": "/usr/bin/clangd-20",
+    "clangd.path": "clangd",
     "clangd.referencesHighlight": true,
 
     "clangd.arguments": [
@@ -15,22 +15,8 @@
         "--all-scopes-completion",
         "--completion-style=detailed",
         "--header-insertion=iwyu",
-        "--pch-storage=memory",
-        "--compile-commands-dir=build/debug"
+        "--pch-storage=memory"
     ],
-
-    "jedi.enable": true,
-    "jedi.trace.server": "off",
-    "jedi.startupMessage": true,
-    "jedi.markupKindPreferred": "plaintext",
-    "jedi.jediSettings.autoImportModules": [],
-    "jedi.executable.args": [],
-    "jedi.completion.disableSnippets": false,
-    "jedi.diagnostics.enable": true,
-    "jedi.diagnostics.didOpen": true,
-    "jedi.diagnostics.didChange": true,
-    "jedi.diagnostics.didSave": true,
-    "jedi.workspace.extraPaths": [],
 
     "languageserver": {
         "go": {
