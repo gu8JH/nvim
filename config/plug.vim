@@ -1,7 +1,7 @@
 " 功能很强的折叠插件, zc zo
 " Plug 'pseewald/vim-anyfold'
-" 显示清除尾部空格
-Plug 'ntpeters/vim-better-whitespace'
+" 显示清除尾部空格（偏写代码，暂注释）
+" Plug 'ntpeters/vim-better-whitespace'
 " 代码补全插件
 " Plug 'mileszs/ack.vim'
 Plug 'neoclide/coc.nvim', { 'branch': 'release' }
@@ -42,8 +42,8 @@ Plug 'vim-airline/vim-airline'
 " Plug 'itchyny/lightline.vim'
 " 标签显示
 " Plug 'kshenoy/vim-signature'
-" 注释
-Plug 'preservim/nerdcommenter'
+" 注释（偏写代码，暂注释）
+" Plug 'preservim/nerdcommenter'
 " 强化f和F键
 " Plug 'rhysd/clever-f.vim'
 " 起始界面
@@ -57,8 +57,7 @@ Plug 'liuchengxu/vista.vim'
 " coc插件列表，可根据需要进行删减
 let g:coc_global_extensions = [
       \ 'coc-git',
-      \ 'coc-clangd',
-      \ 'coc-translator'
+      \ 'coc-clangd'
       \ ]
 
       " \ 'coc-sh',
@@ -79,8 +78,8 @@ let g:coc_global_extensions = [
 " 快速选择
 " Plug 'gcmt/wildfire.vim'
 " Plug 'tpope/vim-surround'
-" 多光标
-Plug 'mg979/vim-visual-multi'
+" 多光标（偏写代码，暂注释）
+" Plug 'mg979/vim-visual-multi'
 
 " go 主要插件
 " Plug 'fatih/vim-go'
@@ -95,5 +94,10 @@ Plug 'mg979/vim-visual-multi'
 " Plug 'git@code.byted.org:chenjiaqi.cposture/codeverse.vim.git'
 
 "Plug 'tyru/vim-math'
-Plug 'dhruvasagar/vim-table-mode'
-Plug 'jpalardy/vim-slime'
+" Plug 'dhruvasagar/vim-table-mode'
+" Plug 'jpalardy/vim-slime'
+
+" 读代码增强：语法树、顶部作用域吸顶、可视化书签
+Plug 'nvim-treesitter/nvim-treesitter', { 'tag': 'v0.9.3', 'do': ':TSUpdate' }
+Plug 'nvim-treesitter/nvim-treesitter-context', { 'commit': 'f6c99b6' }
+Plug 'chentoast/marks.nvim'

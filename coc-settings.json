@@ -3,20 +3,25 @@
     "suggest.acceptSuggestionOnCommitCharacter": true,
     "suggest.timeout": 5000,
     "suggest.noselect": true,
+    "inlayHint.enable": true,
+    "inlayHint.display": false,
+    "inlayHint.enableParameter": true,
+    "inlayHint.position": "eol",
+    "diagnostic.enable": true,
+    "diagnostic.level": "error",
 
     "clangd.disableDiagnostics": false,
-    "clangd.path": "clangd",
-    "clangd.referencesHighlight": true,
+    "clangd.path": "/usr/bin/clangd-20",
 
     "clangd.arguments": [
         "--background-index",
         "-j=12",
-        "--clang-tidy",
-        "--all-scopes-completion",
-        "--completion-style=detailed",
-        "--header-insertion=iwyu",
-        "--pch-storage=memory"
+        "--pch-storage=memory",
+        "--query-driver=/usr/bin/c++,/usr/bin/g++*,/usr/bin/clang++*"
     ],
+
+    "git.addGBlameToVirtualText": true,
+    "git.virtualTextPrefix": "  │ ",
 
     "languageserver": {
         "go": {

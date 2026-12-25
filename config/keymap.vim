@@ -18,8 +18,8 @@ nnoremap <leader>wk :abo split<cr>
 nnoremap <leader>wh :abo vsplit<cr>
 nnoremap <leader>wj :rightbelow split<cr>
 nnoremap <leader>wl :rightbelow vsplit<cr>
-" 关闭窗口
-nnoremap q :close<cr>
+" 关闭窗口（最后一个窗口时优雅退出，避免 E444）
+nnoremap <silent> q :if winnr('$') > 1 <Bar> close <Bar> else <Bar> quit <Bar> endif<cr>
 " 记录
 nnoremap Q q
 " 关闭搜索颜色
@@ -76,6 +76,12 @@ nnoremap <C-j> 10gj
 nnoremap <C-k> 10gk
 vnoremap <C-j> 10gj
 vnoremap <C-k> 10gk
+
+" 搜索与翻页后自动居中并展开折叠
+nnoremap n nzzzv
+nnoremap N Nzzzv
+nnoremap <C-d> <C-d>zz
+nnoremap <C-u> <C-u>zz
 "
 " nnoremap <D-h> 5h
 " nnoremap <D-h> 5h
@@ -98,14 +104,34 @@ nnoremap Y y$
 nnoremap <silent> <localleader>q :suspend<cr>
 
 " 查找选中文本
-xnoremap * :<C-u>call <SID>VSetSearch()<CR>/<C-R>=@/<CR><CR>
-xnoremap # :<C-u>call <SID>VSetSearch()<CR>?<C-R>=@/<CR><CR>
-function! s:VSetSearch()
-  let temp = @s
+xnoremap * :<C-u>call <SID>VSetSearch('/')<CR>/<C-R>=@/<CR><CR>
+xnoremap # :<C-u>call <SID>VSetSearch('?')<CR>?<C-R>=@/<CR><CR>
+function! s:VSetSearch(cmdtype) abort
+  let l:temp = @s
   norm! gv"sy
-  let @/ = '\V' . substitute(escape(@s, '/\'), '\n', '\\n', 'g')
-  let @s = temp
+  let @/ = '\V' . substitute(escape(@s, a:cmdtype . '\'), '\n', '\\n', 'g')
+  let @s = l:temp
 endfunction
 
 nnoremap <Right> :tabnext <cr>
 nnoremap <Left> :tabprevious <cr>
+
+" 一键复制当前文件 相对/绝对路径:行号（支持 OSC52 穿透 SSH/tmux 到本地剪贴板）
+function! s:CopyWithOSC52(text) abort
+  let @" = a:text
+  silent! let @+ = a:text
+  if has('nvim')
+    let l:b64 = luaeval('vim.base64 and vim.base64.encode(_A) or nil', a:text)
+    if empty(l:b64)
+      let l:b64 = substitute(system('base64 | tr -d "\n"', a:text), '\s\+$', '', '')
+    endif
+    let l:seq = "\x1b]52;c;" . l:b64 . "\x07"
+    if !empty($TMUX)
+      let l:seq = "\x1bPtmux;" . substitute(l:seq, "\x1b", "\x1b\x1b", 'g') . "\x1b\\"
+    endif
+    call chansend(v:stderr, l:seq)
+  endif
+  echo 'Copied: ' . a:text
+endfunction
+nnoremap <silent> <leader>yp :call <SID>CopyWithOSC52(expand('%:.') . ':' . line('.'))<CR>
+nnoremap <silent> <leader>yP :call <SID>CopyWithOSC52(expand('%:p') . ':' . line('.'))<CR>

@@ -1,18 +1,20 @@
 
-" 卸载不在列表中的插件
-function! s:uninstall_unused_coc_extensions() abort
+" 显式检查不在 g:coc_global_extensions 中的已装扩展（不再启动自动静默卸载）
+function! s:list_unused_coc_extensions() abort
   let l:pkg = expand(g:coc_data_home . '/extensions/package.json')
   if !filereadable(l:pkg)
+    echo 'No coc extensions package.json found.'
     return
   endif
   let l:data = json_decode(join(readfile(l:pkg), "\n"))
-  for e in keys(get(l:data, 'dependencies', {}))
-    if index(g:coc_global_extensions, e) < 0
-      execute 'CocUninstall ' . e
-    endif
-  endfor
+  let l:unused = filter(keys(get(l:data, 'dependencies', {})), 'index(g:coc_global_extensions, v:val) < 0')
+  if empty(l:unused)
+    echo 'All installed coc extensions are listed in g:coc_global_extensions.'
+  else
+    echo 'Unused coc extensions (run :CocUninstall <name> to remove): ' . join(l:unused, ', ')
+  endif
 endfunction
-autocmd User CocNvimInit call s:uninstall_unused_coc_extensions()
+command! -nargs=0 CocPrune call s:list_unused_coc_extensions()
 
 " Use tab for trigger completion with characters ahead and navigate
 " NOTE: There's always complete item selected by default, you may want to enable
@@ -46,13 +48,149 @@ nmap <silent> ]g <Plug>(coc-diagnostic-next)
 
 " 跳转到定义
 nmap <silent> gd <plug>(coc-definition)
-" 跳转到类型定义
-" nmap <silent> gy <plug>(coc-type-definition)
+" 跳转到类型定义（看 auto / 模板底层类型）
+nmap <silent> gy <plug>(coc-type-definition)
 " 跳转到实现
 nmap <silent> gi <plug>(coc-implementation)
 " 跳转到引用
 nmap <silent> gr <plug>(coc-references)
-" nmap <silent> gr :<C-u>call CocAction('jumpReferences')<CR>
+
+" 调用链与类继承体系（读大型 C++ 代码核心导航）
+nnoremap <silent> <leader>ci :call CocActionAsync('showIncomingCalls')<CR>
+nnoremap <silent> <leader>co :call CocActionAsync('showOutgoingCalls')<CR>
+nnoremap <silent> <leader>cp :call CocActionAsync('showSuperTypes')<CR>
+nnoremap <silent> <leader>cs :call CocActionAsync('showSubTypes')<CR>
+
+" 全仓 LSP 符号搜索
+nnoremap <silent> <leader>o :<C-u>CocList -I symbols<CR>
+
+" 按需开关 Inlay Hints（Neovim 0.9.4 行尾显示）与诊断红线
+nnoremap <silent> <leader>ih :CocCommand document.toggleInlayHint<CR>
+nnoremap <silent> <leader>td :call CocActionAsync('diagnosticToggle')<CR>
+
+" 自动按 Git 仓库隔离管理轻量编译数据库（写入 ~/.config/clangd/config.yaml 的 If.PathMatch，
+" 不修改全局 clangd.compilationDatabasePath，避免跨仓库串库且零污染仓库 git status）
+let s:auto_ccdb_state = {}
+let s:auto_ccdb_seq = 0
+let s:auto_ccdb_latest_seq = {}
+
+function! s:DetectRepoKey(dir) abort
+  " 逐级向上寻找最近的 .git（目录或文件，同时正确处理普通主仓、worktree 和 submodule）
+  let l:cur = resolve(fnamemodify(a:dir, ':p:s?/\+$??'))
+  while !empty(l:cur)
+    let l:git_entry = l:cur . '/.git'
+    if isdirectory(l:git_entry) || filereadable(l:git_entry)
+      return l:cur
+    endif
+    let l:parent = fnamemodify(l:cur, ':h')
+    if l:parent ==# l:cur
+      break
+    endif
+    let l:cur = l:parent
+  endwhile
+  return ''
+endfunction
+
+function! s:OnAutoCCDBExit(repo_key, seq, force, code, lines) abort
+  if get(s:auto_ccdb_latest_seq, a:repo_key, 0) != a:seq
+    return
+  endif
+  if a:code != 0
+    call remove(s:auto_ccdb_state, a:repo_key)
+    echohl WarningMsg | echom '[clangd] gen-ccdb 执行失败 (exit=' . a:code . ')' | echohl None
+    return
+  endif
+  let l:raw = ''
+  for l:item in a:lines
+    if !empty(trim(l:item))
+      let l:raw = trim(l:item)
+    endif
+  endfor
+  if empty(l:raw)
+    call remove(s:auto_ccdb_state, a:repo_key)
+    return
+  endif
+  try
+    let l:res = json_decode(l:raw)
+  catch
+    call remove(s:auto_ccdb_state, a:repo_key)
+    echohl WarningMsg | echom '[clangd] gen-ccdb 输出解析失败' | echohl None
+    return
+  endtry
+
+  let l:status = get(l:res, 'status', '')
+  if l:status ==# 'skip'
+    let s:auto_ccdb_state[a:repo_key] = 'skip'
+    return
+  endif
+  if l:status ==# 'stale'
+    let s:auto_ccdb_state[a:repo_key] = 'stale'
+    echohl WarningMsg
+    echom printf('[clangd] 检测到已有 compile_commands.json 已失效 (%s)，可执行 :GenCompileCommands! 生成轻量缓存', get(l:res, 'reason', 'stale'))
+    echohl None
+    return
+  endif
+  if l:status ==# 'existing' || l:status ==# 'cached' || l:status ==# 'generated'
+    let s:auto_ccdb_state[a:repo_key] = l:status
+    let l:updated = get(l:res, 'config_updated', v:false)
+    if (l:updated || a:force) && coc#rpc#ready()
+      silent! call coc#rpc#restart()
+    endif
+    if l:status ==# 'generated'
+      echohl Comment
+      echom printf('[clangd] 已生成轻量编译库 (%s files, %s includes) -> %s', get(l:res, 'files', 0), get(l:res, 'includes', 0), get(l:res, 'dir', ''))
+      echohl None
+    endif
+  else
+    call remove(s:auto_ccdb_state, a:repo_key)
+  endif
+endfunction
+
+function! s:EnsureAutoCCDB(force) abort
+  if g:IsLargeFile(bufnr())
+    return
+  endif
+  let l:file = expand('%:p')
+  if empty(l:file) || !filereadable(l:file)
+    return
+  endif
+  let l:dir = fnamemodify(l:file, ':h')
+  let l:repo_key = s:DetectRepoKey(l:dir)
+  if empty(l:repo_key)
+    return
+  endif
+  if !a:force && has_key(s:auto_ccdb_state, l:repo_key)
+    return
+  endif
+  let s:auto_ccdb_seq += 1
+  let l:seq = s:auto_ccdb_seq
+  let s:auto_ccdb_latest_seq[l:repo_key] = l:seq
+  let s:auto_ccdb_state[l:repo_key] = 'pending'
+  let l:cmd = [expand('~/.local/bin/gen-ccdb'), '--cache']
+  if a:force
+    call add(l:cmd, '--force')
+    call add(l:cmd, '--allow-stale-fallback')
+  endif
+  call add(l:cmd, l:repo_key)
+  let l:out = []
+  let l:jid = jobstart(l:cmd, {
+        \ 'stdout_buffered': v:true,
+        \ 'on_stdout': {_, data, __ -> extend(l:out, data)},
+        \ 'on_exit': {_, code, __ -> s:OnAutoCCDBExit(l:repo_key, l:seq, a:force, code, l:out)},
+        \ })
+  if l:jid <= 0
+    call remove(s:auto_ccdb_state, l:repo_key)
+    echohl WarningMsg | echom '[clangd] 启动 gen-ccdb 失败' | echohl None
+  endif
+endfunction
+
+augroup AutoClangdCCDB
+  autocmd!
+  autocmd FileType c,cpp,objc,objcpp call s:EnsureAutoCCDB(v:false)
+augroup END
+
+" 手动触发/强制刷新轻量编译数据库（加 ! 强制重扫并允许覆盖失效库）
+command! -bang -nargs=0 GenCompileCommands call s:EnsureAutoCCDB(<bang>0)
 
 " 在源/头文件之间切换
 nmap <silent> <leader>s :CocCommand clangd.switchSourceHeader<cr>
@@ -218,11 +356,6 @@ endif
 " if g:HasCocPlug('coc-rainbow-fart')
 " call coc#config("rainbow-fart.ffplay", "ffplay")
 " endif
-if g:HasCocPlug('coc-translator')
-  " popup
-  nmap <silent><F2> <Plug>(coc-translator-p)
-  vmap <silent><F2> <Plug>(coc-translator-pv)
-endif
-
-xmap <silent><F3> <Plug>(coc-format-selected)
-nmap <silent><F3> <Plug>(coc-format-selected)
+" coc-translator 已停用（防内部代码外发至外部翻译服务）
+" xmap <silent><F3> <Plug>(coc-format-selected)
+" nmap <silent><F3> <Plug>(coc-format-selected)

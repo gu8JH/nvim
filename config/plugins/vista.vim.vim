@@ -37,4 +37,5 @@ let g:vista#renderer#enable_kind = 1
 let g:vista#renderer#icons = {
 \    'default': "x"
 \}
-nnoremap <leader>t :Vista!!<CR>
+" <leader>v 替代 <leader>t，消除与 <leader>tc / <leader>td 的前缀延迟
+nnoremap <silent> <leader>v :Vista!!<CR>
